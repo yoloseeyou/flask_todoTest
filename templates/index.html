@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Todo List - Flask应用</title>
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>📝 Todo List</h1>
+        <p>简单的Flask待办事项应用</p>
+      </header>
+
+      <!-- 添加新待办事项的表单 -->
+      <form action="{{ url_for('add_todo') }}" method="post" class="add-form">
+        <input
+          type="text"
+          name="title"
+          placeholder="输入新的待办事项..."
+          required
+        />
+        <button type="submit">添加</button>
+      </form>
+
+      <!-- 待办事项列表 -->
+      <div class="todo-list">
+        {% if todos %}
+        <ul>
+          {% for todo in todos %}
+          <li class="todo-item {% if todo.completed %}completed{% endif %}">
+            <span class="todo-title">{{ todo.title }}</span>
+            <div class="todo-actions">
+              <a
+                href="{{ url_for('complete_todo', todo_id=todo.id) }}"
+                class="btn complete-btn"
+              >
+                {{ '✓' if todo.completed else '○' }}
+              </a>
+              <a
+                href="{{ url_for('delete_todo', todo_id=todo.id) }}"
+                class="btn delete-btn"
+                onclick="return confirm('确定要删除这个待办事项吗？')"
+              >
+                ✕
+              </a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+
+        <!-- 清除已完成按钮 -->
+        {% if todos | selectattr('completed') | list %}
+        <div class="clear-section">
+          <a href="{{ url_for('clear_completed') }}" class="btn clear-btn">
+            清除已完成事项
+          </a>
+        </div>
+        {% endif %} {% else %}
+        <p class="empty-message">暂无待办事项，添加一个吧！</p>
+        {% endif %}
+      </div>
+
+      <!-- 统计信息 -->
+      <footer class="stats">
+        <p>
+          总计: {{ todos | length }} 项 | 已完成: {{ todos |
+          selectattr('completed') | list | length }} 项 | 未完成: {{ todos |
+          rejectattr('completed') | list | length }} 项
+        </p>
+      </footer>
+    </div>
+  </body>
+</html>
